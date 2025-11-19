@@ -1,0 +1,354 @@
+Story 1 – Discovering New Star Systems (Class Diagram)
+@startuml
+class Player {
+  +id: string
+  +name: string
+  +discoveredSystems: List<StarSystem>
+  +ship: Ship
+}
+
+class Ship {
+  +position: Vector2
+  +fuel: number
+  +radarRange: number
+  +warpCooldown: number
+}
+
+class StarSystem {
+  +id: string
+  +name: string
+  +coordinates: Vector2
+  +discovered: boolean
+}
+
+class NavigationSystem {
+  +detectEntry(ship, systems)
+  +markDiscovered(system)
+}
+
+class GalaxyMap {
+  +render(systems, playerPos)
+}
+
+class StateService {
+  +save(state)
+  +load(): GameState
+}
+
+class NotificationService {
+  +show(text)
+}
+
+Player "1" -- "1" Ship
+NavigationSystem --> StarSystem : scans
+NavigationSystem --> StateService : persist discovery
+NavigationSystem --> NotificationService : announce
+GalaxyMap --> StarSystem : reads
+Player --> NavigationSystem : course + movement input
+@enduml
+
+Story 1 – Discovering New Star Systems (Sequence Diagram)
+@startuml
+actor Player
+participant UI as "Game UI"
+participant Nav as "NavigationSystem"
+participant System as "StarSystem"
+participant State as "StateService"
+participant Notify as "Notification"
+participant Map as "GalaxyMap"
+
+Player -> UI : steer ship toward target
+UI -> Nav : update position
+Nav -> System : check proximity
+System --> Nav : in range & undiscovered
+Nav -> System : set discovered=true
+Nav -> State : save updated GameState
+State --> Nav : confirmation
+Nav -> Notify : "New System Discovered"
+Nav -> Map : refresh markers
+Map --> Player : shows revealed system
+@enduml
+
+Explanation: The player steers the ship until NavigationSystem detects proximity to an undiscovered StarSystem. It flips the discovered flag, persists via StateService, triggers a notification, and GalaxyMap redraws to show the new system.
+
+Story 2 – Mining Resources (Class Diagram)
+@startuml
+class Player {
+  +ship: Ship
+}
+
+class Ship {
+  +cargo: CargoHold
+  +position: Vector2
+}
+
+class CargoHold {
+  +items: Map<ResourceType, number>
+  +capacity: number
+  +add(resource, amount)
+  +spaceLeft(): number
+}
+
+abstract class ResourceNode {
+  +resourceType: ResourceType
+  +resourceAmount: number
+}
+
+class Planet extends ResourceNode
+class Asteroid extends ResourceNode
+
+class MiningSystem {
+  +inRange(ship, node)
+  +mine(node, ship)
+}
+
+class HUD {
+  +prompt(text)
+  +showGain(text)
+}
+
+class StateService {
+  +save(state)
+}
+
+Ship "1" -- "1" CargoHold
+MiningSystem --> ResourceNode : drains resourceAmount
+MiningSystem --> CargoHold : add(resource, amount)
+MiningSystem --> StateService : persist cargo/node updates
+MiningSystem --> HUD : show prompts/gains
+@enduml
+
+Story 2 – Mining Resources (Sequence Diagram)
+@startuml
+actor Player
+participant Scene as "Game UI"
+participant Mine as "MiningSystem"
+participant Node as "Planet/Asteroid"
+participant Cargo as "CargoHold"
+participant State as "StateService"
+participant HUD as "HUD/Notifier"
+
+Player -> Scene : move near resource
+Scene -> Mine : check proximity
+Mine -> Node : resourceAmount?
+Mine -> HUD : "Press E to collect"
+Player -> Mine : press E
+Mine -> Node : take up to 10 units
+Mine -> Cargo : add resources (respect capacity)
+Mine -> State : save updated cargo and node
+State --> Mine : ok
+Mine -> HUD : "+N Iron/Titanium"
+@enduml
+
+Explanation: MiningSystem watches proximity and prompts the player. When the player confirms, it drains a capped amount from the node, adds it to CargoHold (respecting capacity), persists via StateService, and shows the gain on the HUD.
+
+Story 3 – Warp Back to Base (Class Diagram)
+@startuml
+class Player {
+  +ship: Ship
+  +base: Base
+}
+
+class Ship {
+  +position: Vector2
+  +warpCooldown: number
+  +fuel: number
+}
+
+class Base {
+  +position: Vector2
+}
+
+class WarpSystem {
+  +requestWarp()
+  +confirmWarp()
+  +cooldownSeconds: number
+}
+
+class HUD {
+  +show(text)
+}
+
+class StateService {
+  +save(state)
+}
+
+WarpSystem --> Ship : set position to Base
+WarpSystem --> StateService : persist warp
+WarpSystem --> HUD : ready/recharging prompts
+Player --> WarpSystem : trigger warp input
+@enduml
+
+Story 3 – Warp Back to Base (Sequence Diagram)
+@startuml
+actor Player
+participant UI as "Game UI"
+participant Warp as "WarpSystem"
+participant Ship as "Ship"
+participant Base as "Base"
+participant State as "StateService"
+participant HUD as "HUD/Notification"
+
+Player -> UI : press warp key
+UI -> Warp : requestWarp()
+Warp -> Ship : check warpCooldown
+alt cooldown>0
+  Warp -> HUD : "Warp recharging"
+else ready
+  Warp -> Player : prompt Y/N
+  Player -> Warp : confirm
+  Warp -> Ship : move to Base.position, set cooldown
+  Warp -> Base : docked state
+  Warp -> State : save GameState
+  Warp -> HUD : "Arrived at Base"
+end
+@enduml
+
+Explanation: WarpSystem guards the warp action with a cooldown. On input it either warns the player or, after confirmation, teleports the Ship to the Base, resets fuel and cooldown, persists via StateService, and notifies the HUD.
+
+Story 4 – Installing Upgrade Modules (Class Diagram)
+@startuml
+class Player {
+  +ship: Ship
+  +inventory: CargoHold
+}
+
+class Ship {
+  +cargoCapacity: number
+  +speed: number
+  +radarRange: number
+  +installedModules: Set<UpgradeType>
+}
+
+class UpgradeModule {
+  +id: string
+  +type: UpgradeType
+  +cost: ResourceCost[]
+  +effect: UpgradeEffect
+}
+
+class UpgradeManager {
+  +validateResources(cargo, cost)
+  +install(module, ship, cargo)
+}
+
+class UpgradeUI {
+  +listAvailable()
+  +select(module)
+}
+
+class StateService {
+  +save(state)
+}
+
+UpgradeManager --> Ship : apply bonuses
+UpgradeManager --> CargoHold : deduct costs
+UpgradeManager --> StateService : persist updates
+UpgradeUI --> UpgradeManager : install request
+@enduml
+
+Story 4 – Installing Upgrade Modules (Sequence Diagram)
+@startuml
+actor Player
+participant UI as "Base/Upgrade UI"
+participant Manager as "UpgradeManager"
+participant Cargo as "CargoHold"
+participant Ship as "Ship"
+participant State as "StateService"
+participant HUD as "HUD/Notification"
+
+Player -> UI : choose upgrade
+UI -> Manager : install(module)
+Manager -> Cargo : validate costs
+alt insufficient resources
+  Manager -> HUD : "Not enough resources"
+else ok
+  Manager -> Cargo : deduct costs
+  Manager -> Ship : apply effects & mark installed
+  Manager -> State : save GameState
+  Manager -> HUD : "Upgrade installed"
+end
+@enduml
+
+Explanation: At the base, the Upgrade UI forwards the player’s choice to the UpgradeManager. It verifies cargo resources, deducts costs, applies the module’s bonuses to the Ship, persists via StateService, and reports success or failure through the HUD.
+
+---
+
+C4 – System Context
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+
+Person(player, "Player", "Controls the ship, mines, warps, and upgrades.")
+System(spa, "Galaxy Prototype", "Web-based single-player space exploration game.")
+System_Db(localDb, "In-memory State", "Server-side JSON/Singleton state store.")
+System(extStorage, "LocalStorage", "Browser persistence cache.")
+
+Rel(player, spa, "Uses via browser")
+Rel(spa, localDb, "Loads/Saves GameState via API")
+Rel(spa, extStorage, "Caches GameState")
+@enduml
+
+C4 – Container Diagram
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+
+Person(player, "Player")
+
+System_Boundary(app, "Galaxy Prototype") {
+  Container(web, "Next.js Frontend", "React/TypeScript + Phaser + Tailwind", "Handles UI, Phaser scene, HUD, base screen, upgrade UI.")
+  Container(api, "API Routes (/api/state, /api/galaxy)", "Next.js API", "Exposes GameState get/save and galaxy listing.")
+  ContainerDb(store, "In-memory Store", "Singleton JSON", "Holds persistent GameState for prototype.")
+  Container(local, "LocalStorage Cache", "Browser storage", "Caches GameState for quick resume.")
+}
+
+Rel(player, web, "Uses via browser")
+Rel(web, api, "Fetch/POST state")
+Rel(api, store, "Read/Write GameState")
+Rel(web, local, "Sync cache")
+@enduml
+
+C4 – Component Diagram (Frontend focus)
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+
+Container(web, "Next.js Frontend", "React/TypeScript")
+Container(api, "API Routes", "Next.js API")
+ContainerDb(store, "In-memory Store", "GameState")
+
+Component(mainMenu, "pages/index.tsx", "React page", "Landing menu to start/continue/base.")
+Component(gamePage, "pages/game.tsx + PhaserCanvas", "React + Phaser bootstrap", "Hosts Phaser GameScene.")
+Component(basePage, "pages/base.tsx", "React page", "Dock view, cargo/stats, upgrades.")
+Component(gameScene, "GameScene + systems", "Phaser", "Movement, discovery, mining, warp.")
+Component(navSys, "NavigationSystem", "Phaser system", "Detects entering star systems and marks discovery.")
+Component(miningSys, "MiningSystem", "Phaser system", "Proximity prompts and resource collection.")
+Component(warpSys, "WarpSystem", "Phaser system", "Warp confirmation, teleport, cooldown.")
+Component(stateClient, "lib/state.ts", "Client helper", "Load/save GameState via API + localStorage.")
+Component(upgradesUI, "UpgradeList.tsx", "React component", "Displays and triggers upgrade install.")
+Component(statusBar, "StatusBar.tsx", "React component", "HUD for hull/fuel/cargo.")
+
+Component(apiGet, "api/state/get.ts", "API handler", "Returns current GameState.")
+Component(apiSave, "api/state/save.ts", "API handler", "Persists GameState.")
+Component(apiGalaxy, "api/galaxy/list.ts", "API handler", "Returns galaxy layout.")
+
+Rel(mainMenu, gamePage, "Navigate to play")
+Rel(mainMenu, basePage, "Navigate to base")
+Rel(gamePage, gameScene, "Boots Phaser")
+Rel(gameScene, navSys, "Uses")
+Rel(gameScene, miningSys, "Uses")
+Rel(gameScene, warpSys, "Uses")
+Rel(gameScene, stateClient, "Save discovery/mining/warp")
+Rel(basePage, upgradesUI, "Shows options")
+Rel(basePage, statusBar, "Shows ship stats")
+Rel(basePage, stateClient, "Load/save cargo/upgrades")
+Rel(stateClient, apiGet, "GET GameState")
+Rel(stateClient, apiSave, "POST GameState")
+Rel(apiGet, store, "Read")
+Rel(apiSave, store, "Write")
+Rel(apiGalaxy, store, "Read galaxy")
+Rel(gameScene, apiGalaxy, "Optional: fetch galaxy")
+@enduml
+
+Explanation (C4): The Context diagram shows the single user interacting with the web game, which in turn talks to an in-memory store and localStorage cache. The Container diagram breaks the game into the Next.js frontend, API routes, and the server-side store plus browser cache. The Component diagram zooms into the frontend: React pages/components orchestrate the experience, Phaser systems handle movement/discovery/mining/warp in-game, and the state helper talks to API endpoints backed by the in-memory GameState store. These elements together satisfy the four stories in Requirements.md (discovery, mining, warp, upgrades).

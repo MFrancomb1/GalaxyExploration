@@ -1,0 +1,38 @@
+import dynamic from "next/dynamic";
+import { useEffect, useState } from "react";
+import Layout from "../components/Layout";
+import StatusBar from "../components/StatusBar";
+import { GameState } from "../lib/models";
+import { loadGameState } from "../lib/state";
+
+const GameCanvas = dynamic(() => import("../components/PhaserCanvas"), { ssr: false });
+
+export default function GamePage() {
+  const [state, setState] = useState<GameState | null>(null);
+
+  useEffect(() => {
+    loadGameState().then(setState);
+  }, []);
+
+  return (
+    <Layout title="Space">
+      <div className="space-y-4">
+        <div className="panel p-3 text-sm text-slate-300">
+          <div className="flex flex-wrap gap-4 items-center justify-between">
+            <div>
+              <div className="text-lg font-semibold text-neon">Space Flight</div>
+              <div>Discover systems, mine resources, and warp home.</div>
+            </div>
+            <div className="text-xs text-slate-400">
+              Controls: WASD/Arrows to move, E to mine, Shift to warp home
+            </div>
+          </div>
+        </div>
+        <div className="panel p-2">
+          <GameCanvas />
+        </div>
+        {state && <StatusBar ship={state.player.ship} />}
+      </div>
+    </Layout>
+  );
+}

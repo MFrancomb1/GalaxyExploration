@@ -35,6 +35,7 @@ export class GameScene extends Phaser.Scene {
   private shipSprite!: Phaser.Types.Physics.Arcade.Image;
   private mineables: MineableNode[] = [];
   private hudText!: Phaser.GameObjects.Text;
+  private activateText?: Phaser.GameObjects.Text;
 
   constructor() {
     super("GameScene");
@@ -84,6 +85,24 @@ export class GameScene extends Phaser.Scene {
 
     await this.initializeState();
     this.focusCanvas();
+
+    // Require a click to ensure focus after navigation
+    const { width, height } = this.scale;
+    this.activateText = this.add
+      .text(width / 2, height / 2, "Click to activate controls", {
+        fontSize: "14px",
+        color: "#19d3c5",
+        backgroundColor: "rgba(0,0,0,0.4)",
+        padding: { x: 12, y: 8 }
+      })
+      .setOrigin(0.5)
+      .setScrollFactor(0);
+    this.input.once("pointerdown", () => {
+      this.activateText?.destroy();
+      this.activateText = undefined;
+      this.input.keyboard.enabled = true;
+      this.focusCanvas();
+    });
   }
 
   private async initializeState() {

@@ -38,7 +38,6 @@ export default function GamePage() {
                 shipPosition={state.player.ship.position}
                 heightClass="h-32"
                 title="Mini Map"
-                className="pointer-events-auto"
               />
             </div>
           )}

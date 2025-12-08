@@ -22,17 +22,20 @@ export class WarpSystem {
     this.warpKey = this.scene.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.SHIFT);
     this.confirmKey = this.scene.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.Y);
     this.cancelKey = this.scene.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.N);
-    this.prompt = this.scene.add.text(16, 58, "", {
+    this.prompt = this.scene.add.text(0, 0, "", {
       fontSize: "12px",
       color: "#94a3b8"
     });
     this.prompt.setScrollFactor(0);
+    this.prompt.setOrigin(0.5, 1);
   }
 
   update(ship: Phaser.Types.Physics.Arcade.Image | Phaser.Types.Physics.Arcade.Sprite, delta: number) {
     const state = this.getState();
     if (!state) return;
     const data = state.player.ship;
+    const { width, height } = this.scene.scale;
+    this.prompt.setPosition(width / 2, height - 64);
 
     if (data.warpCooldown > 0) {
       data.warpCooldown = Math.max(0, data.warpCooldown - delta / 1000);

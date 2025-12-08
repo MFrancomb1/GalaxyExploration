@@ -57,6 +57,7 @@ export class GameScene extends Phaser.Scene {
       color: "#e2e8f0"
     });
     this.hudText.setScrollFactor(0);
+    this.hudText.setOrigin(0.5, 1);
 
     await this.initializeState();
   }
@@ -130,6 +131,8 @@ export class GameScene extends Phaser.Scene {
 
   update(_time: number, delta: number) {
     if (!this.state || !this.shipSprite) return;
+    const { width, height } = this.scale;
+    this.hudText.setPosition(width / 2, height - 16);
     const ship = this.state.player.ship;
     const speed = ship.speed * (ship.fuel <= 0 ? 0.4 : 1);
     let vx = 0;

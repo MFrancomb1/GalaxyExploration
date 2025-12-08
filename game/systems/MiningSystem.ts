@@ -26,18 +26,21 @@ export class MiningSystem {
     private readonly notify: NotifyFn
   ) {
     this.keyMine = this.scene.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.E);
-    this.prompt = this.scene.add.text(16, 40, "", {
+    this.prompt = this.scene.add.text(0, 0, "", {
       fontSize: "12px",
       color: "#19d3c5",
       stroke: "#0b1221",
       strokeThickness: 1
     });
     this.prompt.setScrollFactor(0);
+    this.prompt.setOrigin(0.5, 1);
   }
 
   update(ship: Phaser.Types.Physics.Arcade.Image | Phaser.Types.Physics.Arcade.Sprite) {
     const state = this.getState();
     if (!state) return;
+    const { width, height } = this.scene.scale;
+    this.prompt.setPosition(width / 2, height - 44);
     const target = this.findNearbyNode(ship);
     if (!target) {
       this.prompt.setText("");

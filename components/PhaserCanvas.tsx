@@ -5,26 +5,36 @@ export default function PhaserCanvas() {
   const containerRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    let game: Phaser.Game | null = null;
     let focusTimer: NodeJS.Timeout | null = null;
+    let mounted = true;
     const init = async () => {
       if (!containerRef.current) return;
-      // Always clean up any lingering instance and canvases before creating a fresh one
-      const existing = (window as any).__phaserGame as Phaser.Game | undefined;
-      existing?.destroy(true);
-      (window as any).__phaserGame = undefined;
+      const container = containerRef.current;
+      container.innerHTML = "";
 
-      containerRef.current.innerHTML = "";
-      game = await createPhaserGame(containerRef.current);
-      (window as any).__phaserGame = game;
+      let game = (window as any).__phaserGame as Phaser.Game | undefined;
+      if (!game) {
+        game = await createPhaserGame(container);
+        (window as any).__phaserGame = game;
+      } else {
+        // Reattach existing canvas and resume
+        const canvas = game.canvas as HTMLCanvasElement;
+        if (canvas.parentNode && canvas.parentNode !== container) {
+          (canvas.parentNode as HTMLElement).removeChild(canvas);
+        }
+        container.appendChild(canvas);
+        game.scene.resume("GameScene");
+        game.input.keyboard.enabled = true;
+        game.scale.resize(container.clientWidth || 800, container.clientHeight || 600);
+      }
 
       const focusCanvas = () => {
-        const canvas = containerRef.current?.querySelector("canvas") as HTMLCanvasElement | null;
+        const canvas = container.querySelector("canvas") as HTMLCanvasElement | null;
         if (canvas) {
           canvas.tabIndex = 0;
           canvas.focus();
         } else {
-          containerRef.current?.focus();
+          container.focus();
         }
       };
       focusCanvas();
@@ -32,13 +42,20 @@ export default function PhaserCanvas() {
     };
     init();
     return () => {
-      game?.destroy(true);
-      if ((window as any).__phaserGame === game) {
-        delete (window as any).__phaserGame;
-      }
+      mounted = false;
       if (focusTimer) clearTimeout(focusTimer);
-      if (containerRef.current) {
-        containerRef.current.innerHTML = "";
+      const container = containerRef.current;
+      const game = (window as any).__phaserGame as Phaser.Game | undefined;
+      if (game) {
+        game.scene.pause("GameScene");
+        game.input.keyboard.enabled = false;
+        const canvas = game.canvas as HTMLCanvasElement | undefined;
+        if (container && canvas && container.contains(canvas)) {
+          container.removeChild(canvas);
+        }
+      }
+      if (container) {
+        container.innerHTML = "";
       }
     };
   }, []);

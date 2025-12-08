@@ -52,6 +52,29 @@ export class GameScene extends Phaser.Scene {
   async create() {
     this.cursors = this.input.keyboard.createCursorKeys();
     this.wasd = this.input.keyboard.addKeys("W,A,S,D") as Record<"W" | "A" | "S" | "D", Phaser.Input.Keyboard.Key>;
+    // Keep keyboard responsive after SPA navigation
+    this.input.keyboard.enabled = true;
+    this.input.keyboard.addCapture([
+      Phaser.Input.Keyboard.KeyCodes.W,
+      Phaser.Input.Keyboard.KeyCodes.A,
+      Phaser.Input.Keyboard.KeyCodes.S,
+      Phaser.Input.Keyboard.KeyCodes.D,
+      Phaser.Input.Keyboard.KeyCodes.UP,
+      Phaser.Input.Keyboard.KeyCodes.DOWN,
+      Phaser.Input.Keyboard.KeyCodes.LEFT,
+      Phaser.Input.Keyboard.KeyCodes.RIGHT,
+      Phaser.Input.Keyboard.KeyCodes.E,
+      Phaser.Input.Keyboard.KeyCodes.SHIFT
+    ]);
+    this.input.on("pointerdown", () => {
+      this.input.keyboard.enabled = true;
+      this.focusCanvas();
+    });
+    this.events.on(Phaser.Scenes.Events.WAKE, () => {
+      this.input.keyboard.enabled = true;
+      this.focusCanvas();
+    });
+
     this.hudText = this.add.text(16, 16, "Initializing...", {
       fontSize: "12px",
       color: "#e2e8f0"
@@ -60,6 +83,7 @@ export class GameScene extends Phaser.Scene {
     this.hudText.setOrigin(0.5, 1);
 
     await this.initializeState();
+    this.focusCanvas();
   }
 
   private async initializeState() {
@@ -93,7 +117,7 @@ export class GameScene extends Phaser.Scene {
     );
     this.warp = new WarpSystem(this, () => this.state, () => this.saveState(), (m) => this.notify(m));
 
-    this.hudText.setText("WASD/Arrows move • E to mine • Shift to warp");
+    this.hudText.setText("WASD/Arrows move -> E to mine -> Shift to warp");
   }
 
   private createGalaxyObjects(systems: StarSystem[]) {
@@ -162,7 +186,15 @@ export class GameScene extends Phaser.Scene {
   private notify(text: string) {
     this.hudText.setText(text);
     this.time.delayedCall(2000, () => {
-      this.hudText.setText("WASD/Arrows move • E to mine • Shift to warp");
+      this.hudText.setText("WASD/Arrows move -> E to mine -> Shift to warp");
     });
+  }
+
+  private focusCanvas() {
+    const canvas = this.game.canvas as HTMLCanvasElement | undefined;
+    if (canvas) {
+      canvas.tabIndex = 0;
+      canvas.focus();
+    }
   }
 }

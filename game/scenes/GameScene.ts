@@ -41,11 +41,12 @@ export class GameScene extends Phaser.Scene {
   }
 
   preload() {
-    this.load.image("ship", "/assets/ship.png");
-    this.load.image("planet", "/assets/planet.png");
-    this.load.image("asteroid", "/assets/asteroid.png");
-    this.load.image("starfield", "/assets/starfield.png");
-    this.load.image("base", "/assets/base.png");
+    // Use relative paths so Phaser grabs files from Next public/assets correctly
+    this.load.image("ship", "assets/ship.png");
+    this.load.image("planet", "assets/planet.png");
+    this.load.image("asteroid", "assets/asteroid.png");
+    this.load.image("starfield", "assets/starfield.png");
+    this.load.image("base", "assets/base.png");
   }
 
   async create() {
@@ -64,7 +65,14 @@ export class GameScene extends Phaser.Scene {
     this.state = await loadGameState();
     if (!this.state) return;
 
-    this.add.tileSprite(0, 0, 2000, 2000, "starfield").setOrigin(0, 0).setScrollFactor(0.2);
+    const worldSize = 2000;
+    this.physics.world.setBounds(-worldSize / 2, -worldSize / 2, worldSize * 2, worldSize * 2);
+
+    // Starfield background
+    this.add
+      .tileSprite(0, 0, worldSize * 2, worldSize * 2, "starfield")
+      .setOrigin(0.5, 0.5)
+      .setScrollFactor(0.2);
 
     const ship = this.physics.add.image(this.state.player.ship.position.x, this.state.player.ship.position.y, "ship");
     ship.setDamping(true);

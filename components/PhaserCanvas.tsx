@@ -9,22 +9,14 @@ export default function PhaserCanvas() {
     let focusTimer: NodeJS.Timeout | null = null;
     const init = async () => {
       if (!containerRef.current) return;
+      // Always clean up any lingering instance and canvases before creating a fresh one
       const existing = (window as any).__phaserGame as Phaser.Game | undefined;
+      existing?.destroy(true);
+      (window as any).__phaserGame = undefined;
 
-      // Reuse existing Phaser instance to avoid duplicate canvases (React strict/dev remounts)
-      if (existing) {
-        game = existing;
-        const canvas = game.canvas as HTMLCanvasElement;
-        containerRef.current.innerHTML = "";
-        containerRef.current.appendChild(canvas);
-        game.input.keyboard.enabled = true;
-        game.scene.resume("GameScene");
-        game.scale.resize(containerRef.current.clientWidth, containerRef.current.clientHeight);
-      } else {
-        containerRef.current.innerHTML = "";
-        game = await createPhaserGame(containerRef.current);
-        (window as any).__phaserGame = game;
-      }
+      containerRef.current.innerHTML = "";
+      game = await createPhaserGame(containerRef.current);
+      (window as any).__phaserGame = game;
 
       const focusCanvas = () => {
         const canvas = containerRef.current?.querySelector("canvas") as HTMLCanvasElement | null;
@@ -40,13 +32,9 @@ export default function PhaserCanvas() {
     };
     init();
     return () => {
-      if (game) {
-        game.scene.pause("GameScene");
-        game.input.keyboard.enabled = false;
-        const canvas = game.canvas as HTMLCanvasElement | undefined;
-        if (canvas && containerRef.current?.contains(canvas)) {
-          containerRef.current.removeChild(canvas);
-        }
+      game?.destroy(true);
+      if ((window as any).__phaserGame === game) {
+        delete (window as any).__phaserGame;
       }
       if (focusTimer) clearTimeout(focusTimer);
       if (containerRef.current) {

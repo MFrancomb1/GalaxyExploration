@@ -4,6 +4,7 @@ import Layout from "../components/Layout";
 import StatusBar from "../components/StatusBar";
 import { GameState } from "../lib/models";
 import { loadGameState } from "../lib/state";
+import GalaxyMap from "../components/GalaxyMap";
 
 const GameCanvas = dynamic(() => import("../components/PhaserCanvas"), { ssr: false });
 
@@ -28,8 +29,19 @@ export default function GamePage() {
             </div>
           </div>
         </div>
-        <div className="panel p-2">
+        <div className="panel p-2 relative overflow-hidden">
           <GameCanvas />
+          {state && (
+            <div className="absolute right-3 bottom-3 w-52 pointer-events-none">
+              <GalaxyMap
+                systems={state.galaxy}
+                shipPosition={state.player.ship.position}
+                heightClass="h-32"
+                title="Mini Map"
+                className="pointer-events-auto"
+              />
+            </div>
+          )}
         </div>
         {state && <StatusBar ship={state.player.ship} />}
       </div>

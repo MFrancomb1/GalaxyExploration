@@ -6,14 +6,26 @@ export default function PhaserCanvas() {
 
   useEffect(() => {
     let game: Phaser.Game | null = null;
+    let focusTimer: NodeJS.Timeout | null = null;
     const init = async () => {
       if (!containerRef.current) return;
       // Clean up any lingering game (dev/hmr or prior mount)
       const existing = (window as any).__phaserGame as Phaser.Game | undefined;
       existing?.destroy(true);
+      containerRef.current.innerHTML = "";
       game = await createPhaserGame(containerRef.current);
       (window as any).__phaserGame = game;
-      containerRef.current.focus();
+      const focusCanvas = () => {
+        const canvas = containerRef.current?.querySelector("canvas") as HTMLCanvasElement | null;
+        if (canvas) {
+          canvas.tabIndex = 0;
+          canvas.focus();
+        } else {
+          containerRef.current?.focus();
+        }
+      };
+      focusCanvas();
+      focusTimer = setTimeout(focusCanvas, 50);
     };
     init();
     return () => {
@@ -21,8 +33,16 @@ export default function PhaserCanvas() {
       if ((window as any).__phaserGame === game) {
         delete (window as any).__phaserGame;
       }
+      if (focusTimer) clearTimeout(focusTimer);
     };
   }, []);
 
-  return <div ref={containerRef} tabIndex={0} className="w-full h-[70vh] outline-none" />;
+  return (
+    <div
+      ref={containerRef}
+      tabIndex={0}
+      className="w-full h-[70vh] outline-none"
+      onClick={() => containerRef.current?.querySelector("canvas")?.focus()}
+    />
+  );
 }

@@ -34,6 +34,9 @@ export default function PhaserCanvas() {
         delete (window as any).__phaserGame;
       }
       if (focusTimer) clearTimeout(focusTimer);
+      if (containerRef.current) {
+        containerRef.current.innerHTML = "";
+      }
     };
   }, []);
 

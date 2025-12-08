@@ -92,6 +92,7 @@ export class GameScene extends Phaser.Scene {
 
     const worldSize = 2000;
     this.physics.world.setBounds(-worldSize / 2, -worldSize / 2, worldSize * 2, worldSize * 2);
+    this.cameras.main.setBounds(-worldSize / 2, -worldSize / 2, worldSize * 2, worldSize * 2);
 
     // Starfield background
     this.add

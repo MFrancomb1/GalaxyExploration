@@ -1,7 +1,26 @@
 import Link from "next/link";
+import { useState } from "react";
 import Layout from "../components/Layout";
+import { resetGameState } from "../lib/state";
 
 export default function HomePage() {
+  const [message, setMessage] = useState<string>("");
+  const [busy, setBusy] = useState<boolean>(false);
+
+  const handleReset = async () => {
+    try {
+      setBusy(true);
+      setMessage("");
+      await resetGameState();
+      setMessage("Game reset to default state.");
+    } catch (err) {
+      console.error(err);
+      setMessage("Reset failed. Please try again.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
   return (
     <Layout title="Main Menu">
       <div className="grid md:grid-cols-2 gap-6 mt-6">
@@ -30,7 +49,15 @@ export default function HomePage() {
             >
               Continue
             </Link>
+            <button
+              onClick={handleReset}
+              disabled={busy}
+              className="px-4 py-2 rounded border border-red-400 text-red-200 hover:bg-red-500/20 transition disabled:opacity-50"
+            >
+              {busy ? "Resetting..." : "Reset Game"}
+            </button>
           </div>
+          {message && <div className="text-sm text-neon">{message}</div>}
         </div>
         <div className="panel p-6 space-y-3">
           <h2 className="text-lg font-semibold text-neon">Controls</h2>

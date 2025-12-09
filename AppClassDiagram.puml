@@ -1,0 +1,139 @@
+@startuml
+skinparam backgroundColor #0b1221
+skinparam class {
+  BackgroundColor #0f172a
+  ArrowColor #19d3c5
+  BorderColor #19d3c5
+  FontColor #e2e8f0
+}
+
+class GameState {
+  +player: Player
+  +galaxy: StarSystem[]
+}
+
+class Player {
+  +id: string
+  +name: string
+  +ship: Ship
+  +discoveredSystems: string[]
+  +base: Base
+}
+
+class Ship {
+  +id: string
+  +name: string
+  +position: Vector2
+  +systemId: string
+  +hull: number
+  +fuel: number
+  +cargo: CargoItem[]
+  +cargoCapacity: number
+  +speed: number
+  +radarRange: number
+  +warpCooldown: number
+  +installedModules: string[]
+}
+
+class Base {
+  +id: string
+  +name: string
+  +position: Vector2
+}
+
+class StarSystem {
+  +id: string
+  +name: string
+  +x: number
+  +y: number
+  +discovered: boolean
+  +planets: Planet[]
+  +asteroids: Asteroid[]
+}
+
+class Planet {
+  +id: string
+  +name: string
+  +resourceType: ResourceType
+  +resourceAmount: number
+}
+
+class Asteroid {
+  +id: string
+  +resourceType: ResourceType
+  +resourceAmount: number
+}
+
+class UpgradeModule {
+  +id: string
+  +type: "Cargo"|"Speed"|"Sensor"
+  +cost: ResourceCost[]
+  +effect: UpgradeEffect
+}
+
+class NavigationSystem {
+  +update(ship)
+  -handleDiscovery(state, system)
+}
+
+class MiningSystem {
+  +update(ship)
+  -mineAmount(state, node)
+}
+
+class WarpSystem {
+  +update(ship, delta)
+  -executeWarp(state, ship)
+}
+
+class GameScene {
+  +create()
+  +update(time, delta)
+  -notify(text, durationMs)
+}
+
+class StateService {
+  +loadGameState()
+  +saveGameState(state)
+  +resetGameState()
+  +persistLocal(state)
+}
+
+class UIComponents {
+}
+
+class StatusBar
+class GalaxyMap
+class UpgradeList
+
+GameState --> Player
+GameState --> StarSystem
+Player --> Ship
+Player --> Base
+StarSystem --> Planet
+StarSystem --> Asteroid
+Ship --> CargoItem
+UpgradeModule --> ResourceCost
+UpgradeModule --> UpgradeEffect
+
+GameScene --> NavigationSystem
+GameScene --> MiningSystem
+GameScene --> WarpSystem
+GameScene --> StateService
+NavigationSystem --> StarSystem
+NavigationSystem --> GameState
+MiningSystem --> Planet
+MiningSystem --> Asteroid
+MiningSystem --> GameState
+WarpSystem --> Base
+WarpSystem --> Ship
+
+UIComponents <|-- StatusBar
+UIComponents <|-- GalaxyMap
+UIComponents <|-- UpgradeList
+StatusBar --> Ship
+GalaxyMap --> StarSystem
+UpgradeList --> UpgradeModule
+UpgradeList --> StateService
+StateService --> GameState
+@enduml

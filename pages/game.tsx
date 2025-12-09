@@ -13,6 +13,18 @@ export default function GamePage() {
 
   useEffect(() => {
     loadGameState().then(setState);
+    const handler = (e: Event) => {
+      const custom = e as CustomEvent<GameState>;
+      if (custom.detail) {
+        setState(custom.detail);
+      } else {
+        loadGameState().then(setState);
+      }
+    };
+    window.addEventListener("galaxy-state-updated", handler as EventListener);
+    return () => {
+      window.removeEventListener("galaxy-state-updated", handler as EventListener);
+    };
   }, []);
 
   return (

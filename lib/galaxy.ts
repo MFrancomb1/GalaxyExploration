@@ -1,47 +1,50 @@
-import { Base, GameState, Planet, Player, StarSystem, Vector2 } from "./models";
+import { Base, GameState, Player, StarSystem, Vector2 } from "./models";
 
-const BASE_POSITION: Vector2 = { x: 200, y: 200 };
+const BASE_POSITION: Vector2 = { x: 140, y: 240 };
 
 const seedSystems: StarSystem[] = [
   {
     id: "sol",
     name: "Sol",
-    x: 200,
-    y: 200,
+    x: 260,
+    y: 220,
     discovered: true,
-    planets: [
-      { id: "earth", name: "Earthlike", resourceType: "Iron", resourceAmount: 50 },
-      { id: "mars", name: "Dust", resourceType: "Titanium", resourceAmount: 35 }
-    ],
+    planets: [{ id: "earth", name: "Earthlike", resourceType: "Iron", resourceAmount: 50 }],
     asteroids: [
-      { id: "belt-1", resourceType: "Iron", resourceAmount: 40 },
-      { id: "belt-2", resourceType: "Titanium", resourceAmount: 25 }
+      { id: "sol-belt-1", resourceType: "Iron", resourceAmount: 40 },
+      { id: "sol-belt-2", resourceType: "Titanium", resourceAmount: 25 }
     ]
   },
   {
     id: "vega",
     name: "Vega",
-    x: 600,
-    y: 150,
+    x: 780,
+    y: 180,
     discovered: false,
-    planets: [
-      { id: "vega-1", name: "Vega Prime", resourceType: "Iron", resourceAmount: 60 }
-    ],
+    planets: [{ id: "vega-1", name: "Vega Prime", resourceType: "Iron", resourceAmount: 60 }],
     asteroids: [{ id: "vega-ast-1", resourceType: "Titanium", resourceAmount: 45 }]
   },
   {
     id: "altair",
     name: "Altair",
-    x: 400,
-    y: 500,
+    x: 520,
+    y: 620,
     discovered: false,
-    planets: [
-      { id: "altair-1", name: "Altair One", resourceType: "Titanium", resourceAmount: 70 }
-    ],
+    planets: [{ id: "altair-1", name: "Altair One", resourceType: "Titanium", resourceAmount: 70 }],
     asteroids: [
       { id: "altair-ast-1", resourceType: "Iron", resourceAmount: 55 },
-      { id: "altair-ast-2", resourceType: "Titanium", resourceAmount: 35 }
+      { id: "altair-ast-2", resourceType: "Titanium", resourceAmount: 35 },
+      { id: "altair-ast-3", resourceType: "Iron", resourceAmount: 25 }
     ]
+  },
+  {
+    id: "deneb",
+    name: "Deneb",
+    x: 980,
+    y: 520,
+    discovered: false,
+    planets: [{ id: "deneb-1", name: "Deneb Haven", resourceType: "Iron", resourceAmount: 80 }],
+    asteroids: []
   }
 ];
 
@@ -61,7 +64,7 @@ export function createDefaultGameState(): GameState {
       id: "ship-1",
       name: "Starling",
       position: { ...BASE_POSITION },
-      systemId: "sol",
+      systemId: base.id,
       hull: 100,
       fuel: 100,
       cargo: [],

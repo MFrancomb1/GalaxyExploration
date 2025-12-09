@@ -131,7 +131,9 @@ export class GameScene extends Phaser.Scene {
     this.cameras.main.startFollow(ship, true, 0.08, 0.08);
     this.cameras.main.setZoom(1.1);
 
-    this.navigation = new NavigationSystem(this, () => this.state, () => this.saveState(), (msg) => this.notify(msg));
+    this.navigation = new NavigationSystem(this, () => this.state, () => this.saveState(), (msg, opts) =>
+      this.notify(msg, opts?.durationMs ?? 2000)
+    );
     this.mining = new MiningSystem(this, () => this.state, this.mineables, () => this.saveState(), (m) =>
       this.notify(m)
     );
@@ -203,9 +205,26 @@ export class GameScene extends Phaser.Scene {
     this.state = await saveGameState(this.state);
   }
 
-  private notify(text: string) {
+  private notify(text: string, durationMs = 2000) {
     this.hudText.setText(text);
-    this.time.delayedCall(2000, () => {
+    const { width, height } = this.scale;
+    const centerMsg = this.add
+      .text(width / 2, height / 2, text, {
+        fontSize: "18px",
+        color: "#19d3c5",
+        stroke: "#0b1221",
+        strokeThickness: 2
+      })
+      .setOrigin(0.5)
+      .setScrollFactor(0);
+    this.tweens.add({
+      targets: centerMsg,
+      alpha: 0,
+      duration: durationMs,
+      ease: "Quad.easeOut",
+      onComplete: () => centerMsg.destroy()
+    });
+    this.time.delayedCall(durationMs, () => {
       this.hudText.setText("WASD/Arrows move -> E to mine -> Shift to warp");
     });
   }

@@ -58,8 +58,13 @@ export class MiningSystem {
     if (Phaser.Input.Keyboard.JustDown(this.keyMine)) {
       const amount = this.mineAmount(state, target);
       if (amount > 0) {
-        this.notify(`+${amount} ${target.resourceType}`);
+        const message = `Collected +${amount} ${target.resourceType}`;
+        this.notify(message);
+        this.prompt.setText(message);
         this.onSave();
+        this.scene.time.delayedCall(1200, () => {
+          this.prompt.setText("");
+        });
       } else {
         this.notify("Cargo full");
       }

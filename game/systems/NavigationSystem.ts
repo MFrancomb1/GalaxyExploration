@@ -3,10 +3,11 @@ import { GameState, StarSystem } from "../../lib/models";
 
 type StateGetter = () => GameState | null;
 type SaveFn = () => void;
-type NotifyFn = (text: string) => void;
+type NotifyFn = (text: string, opts?: { durationMs?: number }) => void;
 
 export class NavigationSystem {
   private readonly detectionRadius = 120;
+  private lastSystemId: string | null = null;
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -27,7 +28,10 @@ export class NavigationSystem {
         shipData.systemId = system.id;
         if (!system.discovered) {
           this.handleDiscovery(state, system);
+        } else if (this.lastSystemId !== system.id) {
+          this.notify(`Entered system: ${system.name}`);
         }
+        this.lastSystemId = system.id;
       }
     }
   }
@@ -37,7 +41,7 @@ export class NavigationSystem {
     if (!state.player.discoveredSystems.includes(system.id)) {
       state.player.discoveredSystems.push(system.id);
     }
-    this.notify(`New System Discovered: ${system.name}`);
+    this.notify(`New System Discovered: ${system.name}`, { durationMs: 5000 });
     this.onSave();
   }
 }
